@@ -1,5 +1,6 @@
 using API_annons.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 namespace API_annons
 {
@@ -14,6 +15,10 @@ namespace API_annons
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            // .NET 10 web defaults allow numbers as strings, which makes OpenAPI emit
+            // "type": ["integer","string"] for int ids - Swagger UI then rejects valid ids.
+            builder.Services.ConfigureHttpJsonOptions(options =>
+                options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
